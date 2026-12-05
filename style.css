@@ -1,0 +1,359 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 12px 10px 24px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  background: linear-gradient(180deg, #eef2f6 0%, #f7f5f0 100%);
+  color: #1f2937;
+  display: flex;
+  justify-content: center;
+}
+
+/* 初期表示をスマホサイズ（390px）に設定 */
+.app-container {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 広い画面ではスマホ端末枠風に中央配置 */
+@media (min-width: 520px) {
+  .app-container {
+    background: rgba(255, 255, 255, 0.55);
+    padding: 14px;
+    border-radius: 28px;
+    border: 2px solid #cbd5e1;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+  }
+}
+
+/* 異色ヘッダー：深い藍〜群青グラデーション＋朱色ライン＋金茶バッジ */
+.header-card {
+  background: linear-gradient(135deg, #162447 0%, #1f4068 55%, #2b5876 100%);
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  border-bottom: 4px solid #e11d48;
+  box-shadow: 0 6px 16px rgba(22, 36, 71, 0.2);
+}
+
+.header-card h1 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  letter-spacing: 0.03em;
+  color: #fffbeb;
+}
+
+.progress-summary {
+  margin: 0;
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  font-weight: 600;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: #fde68a;
+}
+
+/* ファーストビュー縦積み */
+.first-view-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 各セクションカード共通 */
+.spot-card,
+.log-card,
+.map-card,
+.history-card,
+.roadmap-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  border: 1px solid #e2e8f0;
+}
+
+/* 宿場カード：朱色アクセント＋横並びで場所・標高と小型浮世絵を両立 */
+.spot-card {
+  border-left: 4px solid #e11d48;
+  background: linear-gradient(180deg, #fffdfd 0%, #ffffff 80px);
+}
+
+.spot-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.spot-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.spot-card h2 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  color: #0f172a;
+}
+
+.spot-desc {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #475569;
+}
+
+.spot-elevation {
+  margin: 0;
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+/* 浮世絵をコンパクトなサムネイル枠に縮小 */
+.ukiyoe-thumb-panel {
+  flex: 0 0 112px;
+  height: 82px;
+  background: #faf7f2;
+  border-radius: 8px;
+  padding: 4px;
+  border: 1px solid #e7e5e4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ukiyoe-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+  display: block;
+}
+
+/* 記録カード：群青アクセント */
+.log-card {
+  border-top: 4px solid #2563eb;
+}
+
+.log-card h2,
+.map-card h2,
+.history-card h2,
+.roadmap-card h2 {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  color: #0f172a;
+}
+
+.compact-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-field label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.form-field input {
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  background: #f8fafc;
+  width: 100%;
+}
+
+.form-field input:focus {
+  outline: none;
+  border-color: #2563eb;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.primary-btn {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+}
+
+.primary-btn:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+}
+
+/* 地図カード：翡翠・青緑アクセント */
+.map-card {
+  border-top: 4px solid #0d9488;
+}
+
+.map-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.map-header-row h2 {
+  margin: 0;
+}
+
+.map-switcher {
+  display: flex;
+  gap: 6px;
+}
+
+.map-btn {
+  padding: 4px 10px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #334155;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.map-btn:hover {
+  background: #e2e8f0;
+}
+
+.map-btn.active {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #0f766e;
+}
+
+/* ファーストビューに収まりやすい地図高さ */
+.map-box {
+  width: 100%;
+  height: 185px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #cbd5e1;
+  z-index: 1;
+}
+
+/* 履歴・ロードマップ */
+.log-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.history-card {
+  border-top: 4px solid #0d9488;
+}
+
+.roadmap-card {
+  border-top: 4px solid #d97706;
+}
+
+.secondary-btn {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-btn:hover {
+  background: #ffe4e6;
+}
+
+.history-list,
+.roadmap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.history-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  font-size: 0.88rem;
+  border-bottom: 1px solid #f1f5f9;
+  border-radius: 6px;
+}
+
+.history-list li:nth-child(odd) {
+  background: #f0fdfa;
+}
+
+.delete-btn {
+  padding: 4px 10px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.delete-btn:hover {
+  background: #fecaca;
+}
+
+.roadmap-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  font-size: 0.86rem;
+  border: 1px solid #f1f5f9;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.roadmap-list li:hover {
+  background: #fef9c3;
+}
+
+.roadmap-list li.current {
+  background: linear-gradient(90deg, #fef3c7 0%, #ffedd5 100%);
+  border-color: #f59e0b;
+  font-weight: 700;
+  color: #9a3412;
+}

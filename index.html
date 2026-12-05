@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>東海道五十三次 ジョギング走破</title>
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- ヘッダー・進捗サマリー -->
+    <header class="header-card">
+      <h1>東海道五十三次 ジョギング走破</h1>
+      <p id="progress-summary" class="progress-summary"></p>
+    </header>
+
+    <!-- ファーストビュー領域：場所・標高 ＋ 今日のジョギング記録 ＋ 地図 -->
+    <div class="first-view-stack">
+      <!-- 現在の到達宿場（場所・標高と浮世絵サムネ） -->
+      <section class="spot-card">
+        <div class="spot-top-row">
+          <div class="spot-info">
+            <h2 id="spot-title"></h2>
+            <p id="spot-desc" class="spot-desc"></p>
+            <p id="spot-elevation" class="spot-elevation"></p>
+          </div>
+
+          <!-- 浮世絵配置 -->
+          <div class="ukiyoe-thumb-panel">
+            <img id="spot-img" src="" alt="浮世絵" class="ukiyoe-thumb-img" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 今日のジョギング記録 -->
+      <section class="log-card">
+        <h2>今日のジョギングを記録</h2>
+        <form id="log-form" class="compact-form">
+          <div class="form-field">
+            <label for="log-date">日付</label>
+            <input type="date" id="log-date" required />
+          </div>
+
+          <div class="form-field">
+            <label for="log-km">走行距離（km）</label>
+            <input
+              type="number"
+              id="log-km"
+              step="0.1"
+              min="0.1"
+              placeholder="例: 5.5"
+              required
+            />
+          </div>
+
+          <button type="submit" class="primary-btn">記録して旅を進める！</button>
+        </form>
+      </section>
+
+      <!-- 地図（標準地図 / 風景写真） -->
+      <section class="map-card">
+        <div class="map-header-row">
+          <h2>現在地マップ</h2>
+          <div class="map-switcher">
+            <button type="button" id="btn-std" class="map-btn active">標準地図</button>
+            <button type="button" id="btn-photo" class="map-btn">風景（写真）</button>
+          </div>
+        </div>
+        <div id="map" class="map-box"></div>
+      </section>
+    </div>
+
+    <!-- 走行履歴 ＆ 宿場町ロードマップ -->
+    <section class="log-grid">
+      <div class="history-card">
+        <h2>これまでの走行履歴</h2>
+        <ul id="history-list" class="history-list"></ul>
+        <button type="button" id="reset-btn" class="secondary-btn">すべてリセット</button>
+      </div>
+    </section>
+
+    <section class="roadmap-card">
+      <h2>宿場町ロードマップ（全14地点）</h2>
+      <ul id="roadmap-list" class="roadmap-list"></ul>
+    </section>
+  </div>
+
+  <!-- 国土地理院のLeaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
