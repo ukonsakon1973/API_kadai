@@ -21,6 +21,11 @@ const SPOTS = [
 
 const STORAGE_KEY = "tokaido_jogging_logs_v1";
 
+// 初回表示用の走行履歴（空にしたい場合は [] にしてください）
+const DEFAULT_LOGS = [
+  { id: 1, date: "2026-12-06", km: 5.0 }
+];
+
 let logs = loadLogs();
 let selectedSpotIndex = null; // null なら到達宿場カードを表示、数値ならクリック選択した宿場カードを表示
 
@@ -61,7 +66,9 @@ const btnStdEl = document.getElementById("btn-std");
 const btnPhotoEl = document.getElementById("btn-photo");
 
 // 日付入力欄の初期値を今日（YYYY-MM-DD）に設定
-logDateEl.value = new Date().toISOString().slice(0, 10);
+if (logDateEl) {
+  logDateEl.value = new Date().toISOString().slice(0, 10);
+}
 
 // ==========================================
 // 4. 走行履歴の保存・読み込み・現在地計算
@@ -69,7 +76,9 @@ logDateEl.value = new Date().toISOString().slice(0, 10);
 // localStorage から走行履歴を読み込む（破損や初回時は DEFAULT_LOGS を返す）
 function loadLogs() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw === null) return [...DEFAULT_LOGS];
+    const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [...DEFAULT_LOGS];
   } catch {
     return [...DEFAULT_LOGS];
@@ -123,9 +132,10 @@ let latestElevationRequestId = 0;
 
 // 常に現在地（pos.lat, pos.lng）の標高を取得し、requestId で最新リクエストか照合する
 // 国土地理院のヘルプページ https://maps.gsi.go.jp/development/elevation_s.html
-
 async function updateCurrentElevation(lat, lng, requestId) {
-  spotElevationEl.textContent = "標高: 取得中...";
+  if (spotElevationEl) {
+    spotElevationEl.textContent = "標高: 取得中...";
+  }
 
   try {
     const url = `https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon=${lng}&lat=${lat}&outtype=JSON`;
@@ -136,15 +146,18 @@ async function updateCurrentElevation(lat, lng, requestId) {
     // 走行距離が変わるなどして別のリクエストが発行された場合は、古い応答で上書きしない
     if (requestId !== latestElevationRequestId) return;
 
-    spotElevationEl.textContent = Number.isFinite(elev)
-      ? `標高: ${elev.toFixed(1)} m（国土地理院API）`
-      : "標高: 取得不可";
+    if (spotElevationEl) {
+      spotElevationEl.textContent = Number.isFinite(elev)
+        ? `標高: ${elev.toFixed(1)} m（国土地理院API）`
+        : "標高: 取得不可";
+    }
   } catch {
-    if (requestId === latestElevationRequestId) {
+    if (requestId === latestElevationRequestId && spotElevationEl) {
       spotElevationEl.textContent = "標高: 取得できませんでした";
     }
   }
 }
+
 // ==========================================
 // 6. 画面全体の描画処理
 // ==========================================
@@ -157,19 +170,23 @@ function renderAll() {
   const remaining = Math.max(0, nextSpot.km - totalKm);
 
   // ヘッダーの進捗サマリーを更新
-  progressSummaryEl.textContent = reachedIndex === SPOTS.length - 1
-    ? `総走行距離: ${totalKm.toFixed(1)} / ${goalKm.toFixed(1)} km ｜ 全宿場走破達成！`
-    : `総走行距離: ${totalKm.toFixed(1)} / ${goalKm.toFixed(1)} km ｜ 到達: ${reachedSpot.name} ｜ 次の${nextSpot.name}まで あと ${remaining.toFixed(1)} km`;
+  if (progressSummaryEl) {
+    progressSummaryEl.textContent = reachedIndex === SPOTS.length - 1
+      ? `総走行距離: ${totalKm.toFixed(1)} / ${goalKm.toFixed(1)} km ｜ 全宿場走破達成！`
+      : `総走行距離: ${totalKm.toFixed(1)} / ${goalKm.toFixed(1)} km ｜ 到達: ${reachedSpot.name} ｜ 次の${nextSpot.name}まで あと ${remaining.toFixed(1)} km`;
+  }
 
   // カード表示は選択中の宿場（なければ到達宿場）を使うが、標高は常に現在地座標から取得する
   const activeIndex = selectedSpotIndex ?? reachedIndex;
   const activeSpot = SPOTS[activeIndex];
   const pos = getPositionByKm(totalKm);
 
-  spotTitleEl.textContent = activeSpot.name;
-  spotDescEl.textContent = `${activeSpot.desc}（基準: ${activeSpot.km.toFixed(1)} km）`;
-  spotImgEl.src = activeSpot.img;
-  spotImgEl.alt = `${activeSpot.name}の浮世絵`;
+  if (spotTitleEl) spotTitleEl.textContent = activeSpot.name;
+  if (spotDescEl) spotDescEl.textContent = `${activeSpot.desc}（基準: ${activeSpot.km.toFixed(1)} km）`;
+  if (spotImgEl) {
+    spotImgEl.src = activeSpot.img;
+    spotImgEl.alt = `${activeSpot.name}の浮世絵`;
+  }
 
   // 常に走行距離から求めた現在地座標（pos.lat, pos.lng）の標高を取得
   const requestId = ++latestElevationRequestId;
@@ -190,6 +207,7 @@ function renderAll() {
 
 // 走行履歴リストを描画（新しい日付・ID順に表示し、個別削除ボタンを付与）
 function renderHistory() {
+  if (!historyListEl) return;
   historyListEl.innerHTML = "";
   const sorted = [...logs].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 
@@ -220,6 +238,7 @@ function renderHistory() {
 
 // 全14宿場のロードマップを描画（到達済みは ✅、未到達は 🔒、クリックで該当宿場を表示）
 function renderRoadmap(totalKm, activeIndex) {
+  if (!roadmapListEl) return;
   roadmapListEl.innerHTML = "";
   SPOTS.forEach((spot, idx) => {
     const li = document.createElement("li");
@@ -237,38 +256,42 @@ function renderRoadmap(totalKm, activeIndex) {
 // 7. ユーザー操作イベントの登録
 // ==========================================
 // ジョギング記録フォーム送信時：入力を検証して追加保存し、現在地表示に戻して再描画
-logFormEl.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const dateVal = logDateEl.value;
-  const kmVal = parseFloat(logKmEl.value);
-  if (!dateVal || Number.isNaN(kmVal) || kmVal <= 0) return;
+if (logFormEl) {
+  logFormEl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const dateVal = logDateEl?.value;
+    const kmVal = parseFloat(logKmEl?.value);
+    if (!dateVal || Number.isNaN(kmVal) || kmVal <= 0) return;
 
-  logs.push({ id: Date.now(), date: dateVal, km: kmVal });
-  saveLogs();
-  logKmEl.value = "";
-  selectedSpotIndex = null;
-  renderAll();
-});
+    logs.push({ id: Date.now(), date: dateVal, km: kmVal });
+    saveLogs();
+    if (logKmEl) logKmEl.value = "";
+    selectedSpotIndex = null;
+    renderAll();
+  });
+}
 
 // 履歴の全削除ボタン
-resetBtnEl.addEventListener("click", () => {
-  logs = [];
-  saveLogs();
-  selectedSpotIndex = null;
-  renderAll();
-});
+if (resetBtnEl) {
+  resetBtnEl.addEventListener("click", () => {
+    logs = [];
+    saveLogs();
+    selectedSpotIndex = null;
+    renderAll();
+  });
+}
 
 // 標準地図と風景（写真）レイヤーを切り替える共通関数
 function switchLayer(activeLayer, inactiveLayer, activeBtn, inactiveBtn) {
   if (!map.hasLayer(activeLayer)) map.addLayer(activeLayer);
   if (map.hasLayer(inactiveLayer)) map.removeLayer(inactiveLayer);
-  activeBtn.classList.add("active");
-  inactiveBtn.classList.remove("active");
+  activeBtn?.classList.add("active");
+  inactiveBtn?.classList.remove("active");
   map.invalidateSize();
 }
 
-btnStdEl.addEventListener("click", () => switchLayer(stdLayer, photoLayer, btnStdEl, btnPhotoEl));
-btnPhotoEl.addEventListener("click", () => switchLayer(photoLayer, stdLayer, btnPhotoEl, btnStdEl));
+btnStdEl?.addEventListener("click", () => switchLayer(stdLayer, photoLayer, btnStdEl, btnPhotoEl));
+btnPhotoEl?.addEventListener("click", () => switchLayer(photoLayer, stdLayer, btnPhotoEl, btnStdEl));
 window.addEventListener("resize", () => map.invalidateSize());
 
 // 初回画面描画を実行
